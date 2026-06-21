@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseFeed - Connect Privately</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background: #000000; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; color: white; }
+        
+        .box { background: #000000; padding: 40px; border: 1px solid #262626; width: 100%; max-width: 350px; text-align: center; border-radius: 4px; }
+        
+        /* Fixed CSS Warning: Added standard background-clip along with vendor prefix */
+        .logo { font-size: 38px; font-weight: 800; letter-spacing: -1px; margin-bottom: 30px; background: linear-gradient(45deg, #00f2fe 0%, #4facfe 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .form-group { margin-bottom: 8px; }
+        input { width: 100%; padding: 11px; background: #121212; border: 1px solid #363636; border-radius: 4px; color: white; font-size: 13px; outline: none; }
+        input:focus { border-color: #555555; }
+        
+        button { width: 100%; padding: 8px; background: #0095f6; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 15px; transition: 0.2s; }
+        button:hover { background: #1877f2; }
+        
+        .switch-box { background: #000000; padding: 20px; border: 1px solid #262626; width: 100%; max-width: 350px; text-align: center; margin-top: 10px; border-radius: 4px; font-size: 14px; color: #8e8e8e; }
+        .switch-box span { color: #0095f6; font-weight: 600; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <!-- Instagram-க்கு பதிலா நம்ம புது பிராண்ட் நேம் 'PulseFeed' -->
+    <div class="logo">PulseFeed</div>
+    <form id="auth-form">
+        <div class="form-group" id="username-group" style="display: none;">
+            <input type="text" id="username" placeholder="Username">
+        </div>
+        <div class="form-group">
+            <input type="email" id="email" required placeholder="Email Address">
+        </div>
+        <div class="form-group">
+            <input type="password" id="password" required placeholder="Password">
+        </div>
+        <button type="submit" id="submit-btn">Log In</button>
+    </form>
+</div>
+
+<div class="switch-box" id="toggle-link">
+    Don't have an account? <span>Sign up</span>
+</div>
+
+<script>
+    let isLogin = true;
+    const usernameGroup = document.getElementById('username-group');
+    const submitBtn = document.getElementById('submit-btn');
+    const toggleLink = document.getElementById('toggle-link');
+
+    toggleLink.addEventListener('click', () => {
+        isLogin = !isLogin;
+        if (isLogin) {
+            usernameGroup.style.display = 'none';
+            submitBtn.innerText = 'Log In';
+            toggleLink.innerHTML = "Don't have an account? <span>Sign up</span>";
+        } else {
+            usernameGroup.style.display = 'block';
+            submitBtn.innerText = 'Sign Up';
+            toggleLink.innerHTML = "Have an account? <span>Log In</span>";
+        }
+    });
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const username = document.getElementById('username').value;
+
+        const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
+        const payload = isLogin ? { email, password } : { username, email, password };
+
+        const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            window.location.href = '/index.html';
+        } else {
+            const data = await res.json();
+            alert(data.error || 'Authentication failed');
+        }
+    });
+</script>
+</body>
+</html>

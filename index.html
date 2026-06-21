@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseFeed</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #000000; color: #f5f5f5; display: flex; justify-content: center; min-height: 100vh; padding-bottom: 65px; }
+        
+        .mobile-container { width: 100%; max-width: 450px; background: #000000; min-height: 100vh; position: relative; border-left: 1px solid #1c1c1e; border-right: 1px solid #1c1c1e; display: flex; flex-direction: column; }
+
+        /* Top Header */
+        .top-app-bar { width: 100%; height: 60px; border-bottom: 1px solid #1c1c1e; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; position: sticky; top: 0; background: #000000; z-index: 10; }
+        .top-app-bar h1 { font-size: 22px; font-weight: 800; background: linear-gradient(45deg, #00f2fe 0%, #4facfe 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .content-view { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+
+        /* Post Cards Style */
+        .mobile-post-box { background: #1c1c1e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+        textarea { width: 100%; height: 55px; background: transparent; border: none; color: white; resize: none; outline: none; font-size: 14px; }
+        
+        .tag-field-input { background: #2c2c2e; border: none; border-radius: 6px; padding: 6px 12px; color: white; font-size: 13px; outline: none; }
+        
+        .post-box-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; border-top: 1px solid #2c2c2e; padding-top: 8px; }
+        .file-label { font-size: 13px; color: #4facfe; cursor: pointer; font-weight: 600; }
+        .mobile-share-btn { background: #4facfe; border: none; color: black; padding: 6px 14px; border-radius: 20px; font-weight: 700; cursor: pointer; font-size: 13px; }
+
+        .filter-status-bar { background: #1c1c1e; padding: 8px 12px; border-radius: 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+
+        .mobile-card { width: 100%; border-bottom: 1px solid #1c1c1e; padding-bottom: 16px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .card-meta { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 14px; }
+        .follow-btn-feed { color: #0095f6; cursor: pointer; font-weight: 700; }
+        .follow-btn-feed.active { color: #8e8e93; }
+        .card-media { width: 100%; border-radius: 8px; max-height: 400px; object-fit: cover; }
+        .card-actions-row { display: flex; gap: 16px; font-size: 22px; }
+        .like-heart { cursor: pointer; }
+        .like-heart.active { color: #ff3b30; }
+        .metrics-lbl { font-weight: 700; font-size: 13px; }
+        .caption-block b { margin-right: 6px; color: white; }
+        
+        .post-tags-container { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+        .tag-badge-link { background: #2c2c2e; color: #4facfe; font-size: 12px; padding: 2px 8px; border-radius: 12px; cursor: pointer; font-weight: 600; }
+
+        /* Comments Scroller */
+        .mobile-comments-stack { display: flex; flex-direction: column; gap: 4px; max-height: 90px; overflow-y: auto; }
+        .single-comment { font-size: 13px; color: #d1d1d6; }
+        .comment-form-row { display: flex; margin-top: 4px; align-items: center; background: #1c1c1e; padding: 6px 12px; border-radius: 20px; }
+        .comment-box-input { flex: 1; background: transparent; border: none; color: white; outline: none; font-size: 13px; }
+        .comment-send-btn { background: none; border: none; color: #4facfe; font-weight: 700; cursor: pointer; }
+
+        /* Profile Layout */
+        .profile-stat-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #1c1c1e; }
+        .stats-counters-row { display: flex; gap: 20px; text-align: center; }
+        .stat-counter-block { display: flex; flex-direction: column; cursor: pointer; }
+        .stat-num { font-size: 16px; font-weight: 700; color: white; }
+        .stat-lbl { font-size: 12px; color: #8e8e93; }
+        .sub-list-box { background: #1c1c1e; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+
+        /* Chat Layout Styles */
+        .chat-users-list { display: flex; flex-direction: column; gap: 10px; }
+        .chat-user-item { background: #1c1c1e; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+        .chat-window { display: flex; flex-direction: column; height: 100%; min-height: 350px; background: #121212; border-radius: 12px; padding: 12px; border: 1px solid #1c1c1e; }
+        .chat-messages-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; max-height: 280px; }
+        .msg-bubble { max-width: 70%; padding: 8px 12px; border-radius: 15px; font-size: 14px; line-height: 1.4; word-wrap: break-word; }
+        .msg-bubble.sent { background: #0095f6; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .msg-bubble.received { background: #2c2c2e; color: white; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .chat-input-row { display: flex; gap: 8px; }
+        .chat-field { flex: 1; background: #1c1c1e; border: none; border-radius: 20px; padding: 10px 16px; color: white; outline: none; }
+        .chat-send-btn { background: #4facfe; border: none; color: black; padding: 0 16px; border-radius: 20px; font-weight: 700; cursor: pointer; }
+
+        /* Notifications Panel Style */
+        .noti-item { background: #1c1c1e; padding: 12px; border-radius: 8px; font-size: 14px; border-left: 4px solid #4facfe; margin-bottom: 8px; }
+        .noti-time { font-size: 11px; color: #8e8e93; margin-top: 4px; }
+
+        /* Bottom Fixed Navigation Bar */
+        .bottom-nav-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 450px; height: 60px; background: #000000; border-top: 1px solid #1c1c1e; display: flex; justify-content: space-around; align-items: center; z-index: 100; }
+        .nav-item-btn { background: none; border: none; color: #8e8e93; font-size: 20px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 22%; height: 100%; }
+        .nav-item-btn.active { color: #ffffff; }
+        .nav-item-btn span { font-size: 9px; font-weight: 600; margin-top: 3px; }
+    </style>
+</head>
+<body>
+
+<div class="mobile-container">
+    <div class="top-app-bar">
+        <h1>PulseFeed</h1>
+        <span id="nav-username-badge" style="font-weight: 600; color: #a8a8a8; font-size: 13px;">@username</span>
+    </div>
+
+    <div id="home-feed-view" class="content-view">
+        <div class="mobile-post-box">
+            <form id="mobile-post-form" enctype="multipart/form-data">
+                <textarea id="caption-input" placeholder="Share something with everyone..." required></textarea>
+                <input type="text" id="tags-input" class="tag-field-input" placeholder="Add Tags (e.g. coding, pulse, sports)">
+                <div class="post-box-footer">
+                    <label for="image-input" class="file-label">📷 Add Photo</label>
+                    <input type="file" id="image-input" accept="image/*" style="display: none;">
+                    <button type="submit" class="mobile-share-btn">Publish</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="filter-indicator-bar" class="filter-status-bar" style="display: none;">
+            <span id="filter-status-text" style="color: #4facfe; font-weight:600;">Showing tag: #coding</span>
+            <button onclick="clearTagFilter()" style="background:none; border:none; color:#ff453a; font-weight:700; cursor:pointer;">Clear X</button>
+        </div>
+
+        <div id="posts-feed-stream"></div>
+    </div>
+
+    <div id="messages-chat-view" class="content-view" style="display: none;">
+        <div id="chat-list-screen">
+            <h3 style="font-size: 16px; margin-bottom: 12px; color: #a8a8a8;">Direct Messages</h3>
+            <div id="chat-users-container" class="chat-users-list"></div>
+        </div>
+        
+        <div id="chat-active-window" class="chat-window" style="display: none;">
+            <button onclick="exitChatWindow()" style="background: none; border: none; color: #4facfe; text-align: left; margin-bottom: 10px; cursor: pointer; font-weight: bold;">⬅️ Back to Inbox</button>
+            <h4 id="active-chat-target" style="margin-bottom: 10px; border-bottom: 1px solid #2c2c2e; padding-bottom: 6px;">Chat</h4>
+            <div id="chat-messages-stream" class="chat-messages-box"></div>
+            <div class="chat-input-row">
+                <input type="text" id="chat-message-field" class="chat-field" placeholder="Type a message...">
+                <button onclick="dispatchChatMessage()" class="chat-send-btn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notifications-view" class="content-view" style="display: none;">
+        <h3 style="font-size: 16px; margin-bottom: 12px; color: #a8a8a8;">Notifications</h3>
+        <div id="notifications-stream-container"></div>
+    </div>
+
+    <div id="profile-network-view" class="content-view" style="display: none;">
+        <div class="profile-stat-header">
+            <div style="font-size: 40px;">👤</div>
+            <div class="stats-counters-row">
+                <div class="stat-counter-block"><span id="posts-count-lbl" class="stat-num">0</span><span class="stat-lbl">posts</span></div>
+                <div class="stat-counter-block" onclick="viewNetworkList('followers')"><span id="followers-count-lbl" class="stat-num">0</span><span class="stat-lbl">followers</span></div>
+                <div class="stat-counter-block" onclick="viewNetworkList('following')"><span id="following-count-lbl" class="stat-num">0</span><span class="stat-lbl">following</span></div>
+            </div>
+        </div>
+        <div id="network-list-display" class="sub-list-box" style="display: none;">
+            <div id="network-list-title" class="sub-list-title">Followers</div>
+            <div id="network-users-nodes"></div>
+        </div>
+        <div style="margin-top: auto; padding-top: 20px;"><button onclick="logout()" style="width: 100%; padding: 12px; background: #1c1c1e; color: #ff453a; border: none; border-radius: 10px; font-weight: 700; cursor: pointer;">Log Out Session</button></div>
+    </div>
+
+    <div class="bottom-nav-bar">
+        <button class="nav-item-btn active" id="nav-home" onclick="navigateTo('home')">🏠<span>Home</span></button>
+        <button class="nav-item-btn" id="nav-chat" onclick="navigateTo('chat')">✉️<span>Messages</span></button>
+        <button class="nav-item-btn" id="nav-noti" onclick="navigateTo('noti')">❤️<span>Activity</span></button>
+        <button class="nav-item-btn" id="nav-profile" onclick="navigateTo('profile')">👤<span>Profile</span></button>
+    </div>
+</div>
+
+<script>
+    let activeUserObj = null;
+    let openChatWithId = null;
+    let chatRefreshInterval = null;
+    let globalNotiInterval = null;
+    let currentSelectedTagFilter = "";
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        await syncProfileIdentity();
+        loadCommonFeed();
+        globalNotiInterval = setInterval(loadNotificationsList, 3000);
+    });
+
+    async function syncProfileIdentity() {
+        const res = await fetch('/api/auth/profile');
+        if (!res.ok) { window.location.href = '/login.html'; return; }
+        activeUserObj = await res.json();
+        document.getElementById('nav-username-badge').innerText = `@${activeUserObj.username}`;
+        document.getElementById('followers-count-lbl').innerText = activeUserObj.followers.length;
+        document.getElementById('following-count-lbl').innerText = activeUserObj.following.length;
+    }
+
+    function navigateTo(tab) {
+        clearInterval(chatRefreshInterval);
+        const tabs = ['home', 'chat', 'noti', 'profile'];
+        tabs.forEach(t => document.getElementById(`nav-${t}`).className = t === tab ? 'nav-item-btn active' : 'nav-item-btn');
+        
+        document.getElementById('home-feed-view').style.display = tab === 'home' ? 'flex' : 'none';
+        document.getElementById('messages-chat-view').style.display = tab === 'chat' ? 'flex' : 'none';
+        document.getElementById('notifications-view').style.display = tab === 'noti' ? 'flex' : 'none';
+        document.getElementById('profile-network-view').style.display = tab === 'profile' ? 'flex' : 'none';
+
+        if (tab === 'home') loadCommonFeed();
+        if (tab === 'chat') { exitChatWindow(); loadChatUsers(); }
+        if (tab === 'noti') loadNotificationsList();
+        if (tab === 'profile') { document.getElementById('network-list-display').style.display = 'none'; syncProfileIdentity(); }
+    }
+
+    async function loadCommonFeed() {
+        let targetURL = '/api/posts';
+        if(currentSelectedTagFilter) {
+            targetURL += `?tag=${currentSelectedTagFilter}`;
+            document.getElementById('filter-indicator-bar').style.display = 'flex';
+            document.getElementById('filter-status-text').innerText = `Showing tag: #${currentSelectedTagFilter}`;
+        } else {
+            document.getElementById('filter-indicator-bar').style.display = 'none';
+        }
+
+        const res = await fetch(targetURL);
+        const posts = await res.json();
+        const container = document.getElementById('posts-feed-stream');
+        container.innerHTML = '';
+        document.getElementById('posts-count-lbl').innerText = posts.filter(p => p.authorId === activeUserObj._id).length;
+
+        posts.forEach(post => {
+            const hasLiked = post.likes.includes(activeUserObj._id);
+            const isFollowing = activeUserObj.following.includes(post.authorId);
+            const card = document.createElement('div');
+            card.className = 'mobile-card';
+            let imageElement = post.imagePath ? `<img src="${post.imagePath}" class="card-media">` : '';
+            let commentsHTML = '';
+            post.comments.forEach(c => commentsHTML += `<div class="single-comment"><b>${c.username}</b> ${c.text}</div>`);
+            let followBtnHTML = post.authorId !== activeUserObj._id ? `<span class="follow-btn-feed ${isFollowing ? 'active' : ''}" onclick="toggleFollowAction('${post.authorId}')">${isFollowing ? 'Following' : 'Follow'}</span>` : '';
+
+            let tagsHTML = '';
+            if(post.tags && post.tags.length > 0) {
+                tagsHTML += `<div class="post-tags-container">`;
+                post.tags.forEach(t => {
+                    tagsHTML += `<span class="tag-badge-link" onclick="filterBySelectedTag('${t}')">#${t}</span>`;
+                });
+                tagsHTML += `</div>`;
+            }
+
+            card.innerHTML = `
+                <div class="card-meta"><span>👤 @${post.authorName}</span>${followBtnHTML}</div>
+                ${imageElement}
+                <div class="card-actions-row"><span class="like-heart ${hasLiked ? 'active' : ''}" onclick="triggerLike('${post._id}')">${hasLiked ? '❤️' : '🤍'}</span></div>
+                <div class="metrics-lbl">${post.likes.length} likes</div>
+                <div class="caption-block"><b>${post.authorName}</b>${post.caption}</div>
+                ${tagsHTML} 
+                <div class="mobile-comments-stack" style="margin-top:6px;">${commentsHTML}</div>
+                <form class="comment-form-row" onsubmit="submitComment(event, '${post._id}')">
+                    <input type="text" class="comment-box-input" placeholder="Add a comment..." required>
+                    <button type="submit" class="comment-send-btn">Post</button>
+                </form>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function filterBySelectedTag(tagName) {
+        currentSelectedTagFilter = tagName;
+        loadCommonFeed();
+    }
+
+    function clearTagFilter() {
+        currentSelectedTagFilter = "";
+        loadCommonFeed();
+    }
+
+    async function loadChatUsers() {
+        const res = await fetch('/api/chat/users');
+        const users = await res.json();
+        const container = document.getElementById('chat-users-container');
+        container.innerHTML = '';
+
+        users.filter(u => u._id !== activeUserObj._id).forEach(u => {
+            const div = document.createElement('div');
+            div.className = 'chat-user-item';
+            div.innerHTML = `<span>👤 @${u.username}</span><button style="background:#0095f6; border:none; padding:4px 10px; color:white; border-radius:12px; cursor:pointer;" onclick="launchChatSession('${u._id}', '${u.username}')">Chat</button>`;
+            container.appendChild(div);
+        });
+    }
+
+    function launchChatSession(id, name) {
+        openChatWithId = id;
+        document.getElementById('chat-list-screen').style.display = 'none';
+        document.getElementById('chat-active-window').style.display = 'flex';
+        document.getElementById('active-chat-target').innerText = `Chat with @${name}`;
+        pullMessages();
+        chatRefreshInterval = setInterval(pullMessages, 2000);
+    }
+
+    function exitChatWindow() {
+        clearInterval(chatRefreshInterval);
+        openChatWithId = null;
+        document.getElementById('chat-list-screen').style.display = 'block';
+        document.getElementById('chat-active-window').style.display = 'none';
+    }
+
+    async function pullMessages() {
+        if (!openChatWithId) return;
+        const res = await fetch(`/api/chat/messages/${openChatWithId}`);
+        const messages = await res.json();
+        const box = document.getElementById('chat-messages-stream');
+        box.innerHTML = '';
+        messages.forEach(m => {
+            const isSent = m.senderId === activeUserObj._id;
+            const bubble = document.createElement('div');
+            bubble.className = `msg-bubble ${isSent ? 'sent' : 'received'}`;
+            bubble.innerText = m.text;
+            box.appendChild(bubble);
+        });
+        box.scrollTop = box.scrollHeight;
+    }
+
+    async function dispatchChatMessage() {
+        const input = document.getElementById('chat-message-field');
+        const text = input.value.trim();
+        if(!text) return;
+        const res = await fetch('/api/chat/send', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ receiverId: openChatWithId, text })
+        });
+        if(res.ok) { input.value = ''; pullMessages(); }
+    }
+
+    async function loadNotificationsList() {
+        if (!activeUserObj) return; 
+        const res = await fetch('/api/notifications');
+        if (!res.ok) return;
+        const notis = await res.json();
+        const container = document.getElementById('notifications-stream-container');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        if (notis.length === 0) { container.innerHTML = '<div style="color:#8e8e93; font-size:13px; text-align:center;">No activity yet.</div>'; return; }
+        notis.forEach(n => {
+            const div = document.createElement('div');
+            div.className = 'noti-item';
+            div.innerHTML = `<div>${n.text}</div><div class="noti-time">${new Date(n.timestamp).toLocaleTimeString()}</div>`;
+            container.appendChild(div);
+        });
+    }
+
+    async function viewNetworkList(type) {
+        const res = await fetch(`/api/user/${type}`);
+        const dataList = await res.json();
+        document.getElementById('network-list-title').innerText = type === 'followers' ? 'Followers' : 'Following';
+        const container = document.getElementById('network-users-nodes'); container.innerHTML = '';
+        document.getElementById('network-list-display').style.display = 'flex';
+        dataList.forEach(u => container.innerHTML += `<div style="padding:4px 0;">👤 @${u.username}</div>`);
+    }
+
+    document.getElementById('mobile-post-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData();
+        formData.append('caption', document.getElementById('caption-input').value);
+        formData.append('tagsText', document.getElementById('tags-input').value); 
+        
+        const img = document.getElementById('image-input').files[0];
+        if (img) formData.append('postImage', img);
+        
+        const res = await fetch('/api/posts', { method: 'POST', body: formData });
+        if (res.ok) { 
+            document.getElementById('caption-input').value = ''; 
+            document.getElementById('tags-input').value = ''; 
+            document.getElementById('image-input').value = ''; 
+            loadCommonFeed(); 
+        }
+    });
+
+    async function triggerLike(id) { const res = await fetch(`/api/posts/${id}/like`, { method: 'POST' }); if (res.ok) loadCommonFeed(); }
+    
+    async function submitComment(e, id) { 
+        e.preventDefault(); 
+        const input = e.target.querySelector('.comment-box-input'); 
+        const text = input.value; 
+        const res = await fetch(`/api/posts/${id}/comment`, { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' }, 
+            body: JSON.stringify({ text }) 
+        }); 
+        if (res.ok) { input.value = ''; loadCommonFeed(); } 
+    }
+    
+    async function toggleFollowAction(id) { const res = await fetch(`/api/user/follow/${id}`, { method: 'POST' }); if (res.ok) { await syncProfileIdentity(); loadCommonFeed(); } }
+    async function logout() { clearInterval(globalNotiInterval); await fetch('/api/auth/logout', { method: 'POST' }); window.location.href = '/login.html'; }
+</script>
+</body>
+</html>
